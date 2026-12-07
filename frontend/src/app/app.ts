@@ -1,10 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router'; 
 import { Begin } from "../buttons/begin";
-import {RecordAdder} from "../record adder"; 
+import {RecordAdder} from "../record creation"; 
 import { ItemCreation } from '../item creation';
 import { Commands } from '../commands';
-import { PropertyAdder } from "../property adder";
+import { PropertyAdder } from "../property creationts";
 import { PropertyList } from '../property list';
 import { displayPropertyBoxes } from '../element manager';
 import { Retrieval } from '../retrieval';

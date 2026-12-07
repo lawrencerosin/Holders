@@ -4,6 +4,7 @@ import * as  files from "node:fs";
 import { parseInteger, parseProperty, parseRecord } from "./parse.js";
 import { parse } from "node:path";
 import { checkComparison } from "./condition.js";
+let currentEnv;
 function isPropertyOf(value, database, chart){
     let dash=0;
     let path="";
@@ -47,9 +48,9 @@ function getProperty(text){
     return property;
 }
  
-function searchPath(path, callback){
+function goThrough(path, callback){
     for(let itemNumber=1; path+itemNumber in process.env; itemNumber++){
-        console.log(itemNumber);
+        
         callback(path+itemNumber);
     }
         
@@ -59,6 +60,38 @@ const database=express();
 let reader;  
 function setEnvFile(name){
     process.loadEnvFile(name);
+    currentEnv=name;
+}
+function getRecords(){
+    const lines=files.readFileSync(currentEnv, "utf8").split("\n");
+    const records=[];
+    for(let line of lines){
+        let position;
+        let name="";
+        for(position=0; position<line.length&&line[position]!='='; position++)
+            name+=line[position];
+        let value="";
+        for(position++; position<line.length; position++)
+            value+=line[position];
+        if(name.length>0&&value.length>0){
+            const record=[name, value];
+            records.push(record);
+        }
+    }
+    return records;
+    
+}
+function getRecordsWith(records, name){
+    let nCode=1;
+    const satisfyingRecords=[];
+    for(let position=0; position<records.length; position++){
+        console.log(records[position]);
+        if(records[position][0]==name+nCode){
+            satisfyingRecords.push(records[position]);
+            nCode++;
+        }
+    }
+    return satisfyingRecords;
 }
 function createUniqueEntry(file, path, name/*Must be unique*/){
     process.loadEnvFile(file);
@@ -86,19 +119,21 @@ database.use(function(request, response, next){
 })
 database.get("/retrieve/:database/:chart", async function(request, response){
     
-     const property=request.query.property;
-     const condition=request.query.condition.split("|");
+    const records=getRecords();
      const path=request.params.database+"-"+request.params.chart+"-record";
+    const satisfyingRecords=getRecordsWith(records, path);
+     const condition=request.query.condition.split("|");
+    
      const results=[];
      
      reader=files.readFileSync("./wasm/retrieval.wasm")
    
    
-        searchPath(path, function(item){
+     for(let current of satisfyingRecords){
            
             const result={};
-            const record=parseRecord(process.env[item]);
-            let address=1;
+            const record=parseRecord(current[1]);
+           
             for(let property in request.query){
                 const propertyValue=request.query[property];
                 WebAssembly.instantiate(reader).then(function(code){
@@ -110,10 +145,10 @@ database.get("/retrieve/:database/:chart", async function(request, response){
 
               result[propertyValue]=record[propertyValue];
             }
-            console.log(record[condition[0]]);
+            
             if(checkComparison(record[condition[0]], condition[1], condition[2])||condition=="true")
                results.push(result);
-        }); 
+        } 
      
    response.send(results);
 });
@@ -194,6 +229,29 @@ database.get("/viewCharts/:database", function(request, response){
 database.post("/newProperty", function(request, response){
    createUniqueEntry("properties.env", `${request.query.database}-${request.query.chart}-property`, request.query.name+","+request.query.type);
    response.send("done");
+});
+database.use(function(request, response, next){
+    setEnvFile("property values.env");
+    next();
+});
+database.put("/change/:database/:chart", function(request,response){
+    let changedRecords=0;
+ goThrough(request.params.database+"-"+request.params.chart+"-record", function(item){
+      const values=parseRecord(process.env[item]);
+      const condition=request.query.condition;
+     
+      const conditionParts=condition.split("|"); 
+    //    console.log(values[conditionParts[0]]);
+      if(checkComparison(values[conditionParts[0]], conditionParts[1], conditionParts[2])){ 
+       
+        for(let propertyNumber=1; request.query["property"+propertyNumber]!==undefined; propertyNumber++)
+            values[request.query["property"+propertyNumber]]=request.query["value"+propertyNumber];
+        changedRecords++;
+          console.log(values);
+      }
+      process.env[item]=values.toString();
+  });
+    response.send(changedRecords);
 });
 database.listen(9000, function(){
     console.log("Running")
