@@ -1,8 +1,8 @@
  import express from "express";  
  import cors from "cors";
 import * as  files from "node:fs"; 
-import { parseInteger, parseProperty, parseRecord } from "./parse.js";
-import { parse } from "node:path";
+import { combineRecord, parseInteger, parseProperty, parseRecord, combineAllRecords } from "./parse.js";
+ 
 import { checkComparison } from "./condition.js";
 let currentEnv;
 function isPropertyOf(value, database, chart){
@@ -71,7 +71,7 @@ function getRecords(){
         for(position=0; position<line.length&&line[position]!='='; position++)
             name+=line[position];
         let value="";
-        for(position++; position<line.length; position++)
+        for(; position<line.length; position++)
             value+=line[position];
         if(name.length>0&&value.length>0){
             const record=[name, value];
@@ -234,27 +234,35 @@ database.use(function(request, response, next){
     setEnvFile("property values.env");
     next();
 });
-database.put("/change/:database/:chart", function(request,response){
+database.put("/change/:database/:chart", async function(request,response){
     let changedRecords=0;
- goThrough(request.params.database+"-"+request.params.chart+"-record", function(item){
-      const values=parseRecord(process.env[item]);
-      const condition=request.query.condition;
+    const updatedValues=[];
+    let matchNumber=1;
+    const lines=files.readFileSync(currentEnv, "utf8").split("\n");
+    for(let line of lines){
+        const parts=line.split("=");
+        if(parts.length>1){
+            const identifier=request.params.database+"-"+request.params.chart+"-record"+matchNumber;
+            const condition=request.query.condition.split("|");
+            const values=parseRecord(parts[1]);
+        
+            if(parts[0]==identifier){
+                if(checkComparison(values[condition[0]], condition[1], condition[2])){
+                    values[request.query.property]=request.query.value;
+                    changedRecords++;
+                }
+                console.log(values);
+                updatedValues.push(parts[0]+"="+combineRecord(values));
+                matchNumber++;
+            }
+        }
+    }
+    files.writeFileSync(currentEnv, combineAllRecords(updatedValues), "utf8");
      
-      const conditionParts=condition.split("|"); 
-    //    console.log(values[conditionParts[0]]);
-      if(checkComparison(values[conditionParts[0]], conditionParts[1], conditionParts[2])){ 
-       
-        for(let propertyNumber=1; request.query["property"+propertyNumber]!==undefined; propertyNumber++)
-            values[request.query["property"+propertyNumber]]=request.query["value"+propertyNumber];
-        changedRecords++;
-          console.log(values);
-      }
-      process.env[item]=values.toString();
-  });
     response.send(changedRecords);
 });
 database.listen(9000, function(){
-    console.log("Running")
+    console.log("Running");
 });
 
 

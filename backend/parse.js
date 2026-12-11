@@ -18,10 +18,10 @@ export function parseProperty(text){
 export function parseRecord(info){
     const record={};
     for(let position=0; position<info.length-1; position++){
-        while(position<info.length&&info[position]!='[')
+        while(position<info.length&&info[position]=='[')
             position++;
         let property="";
-        position++;
+        
         while(position<info.length&&info[position]!=','){
             property+=info[position++];
            
@@ -52,4 +52,21 @@ export function parseInteger(value){
     return -number;
     else
         return number;
+}
+export function combineRecord(parts){
+    let record="[";
+    for(let part in parts){
+      
+        record+="["+part+","+parts[part].toString()+"]";
+    }
+    record+="]";
+    return record;
+}
+export function combineAllRecords(records){
+    let combined="";
+    for(let position=0; position<records.length-1/*No new line after the last one*/; position++){
+        combined+=records[position]+"\n";
+    }
+    combined+=records[records.length-1];
+    return combined;
 }
