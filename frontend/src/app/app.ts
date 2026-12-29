@@ -1,18 +1,18 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router'; 
 import { Begin } from "../buttons/begin";
-import {RecordAdder} from "../record creation"; 
+import {RecordCreation} from "../record creation"; 
 import { ItemCreation } from '../item creation';
-import { Commands } from '../commands';
-import { PropertyAdder } from "../property creationts";
+import { Commands } from '../commands'; 
 import { PropertyList } from '../property list';
 import { displayPropertyBoxes } from '../element manager';
 import { Retrieval } from '../retrieval';
-import { Change } from "../change/change";
+import { RecordChanges } from "../change/record-changes";
+import { PropertyCreation } from '../property creation';
 @Component({
   selector: 'app-root', 
   templateUrl:"./app.html",
-   imports: [RouterOutlet, Begin, Commands, RecordAdder, PropertyList, PropertyAdder, Retrieval, ItemCreation, Change]
+   imports: [RouterOutlet, Begin, Commands, RecordCreation, PropertyList, PropertyCreation, Retrieval, ItemCreation, RecordChanges]
   
 })
 export class App {

@@ -13,7 +13,7 @@ export class PropertyMenu{
        const properties=await fetch(`http://localhost:9000/properties?database=${database}&chart=${chart}`);
        const names=await properties.json();
       const propertyList:HTMLSelectElement=document.getElementById("propertyList") as HTMLSelectElement;
-       for(let position=0; position<names.length; position++){
+       for(let position:number=0; position<names.length; position++){
          const property:HTMLOptionElement=document.createElement("option") as HTMLOptionElement;
          property.value=property.textContent=names[position];
          propertyList.appendChild(property);

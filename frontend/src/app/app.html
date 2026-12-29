@@ -194,10 +194,10 @@
     <nav id="charts" style="display:none"><select #chartMenu id="chartMenu" (change)="displayPropertiesToAdd()"><option></option></select><item_creation type="Chart" path={{chartCreation}}></item_creation></nav>
     <commands database={{databaseMenu.value}} chart={{chartMenu.value}}></commands>
     <property-list database={{databaseMenu.value}} chart={{chartMenu.value}} #propertyList></property-list>
-    <property_adder database={{databaseMenu.value}} chart={{chartMenu.value}}></property_adder>
+    <property_creation database={{databaseMenu.value}} chart={{chartMenu.value}}></property_creation>
     <retrieval></retrieval>
-    <record-adder database="{{databaseMenu.value}}" chart={{chartMenu.value}}></record-adder>
-    <change></change>
+    <record-creation database="{{databaseMenu.value}}" chart={{chartMenu.value}}></record-creation>
+    <record-changes></record-changes>
     <table id="data" style="border:3px solid lightgray"><!--Three-->
 
     </table>

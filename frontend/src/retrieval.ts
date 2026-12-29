@@ -55,7 +55,7 @@ export class Retrieval{
          const chart:string=chartMenu.value;
          const retrievalCommand:string=this.createRetrievalCommand();
          const conditions:HTMLSpanElement=document.getElementById("conditionCommand") as HTMLSpanElement;
-        alert(createConditionCommand());
+        
         const data=await fetch(`http://localhost:9000/retrieve/${database}/${chart}?${retrievalCommand}`)
         const values=await data.json();
        const dataOutput:HTMLTableElement=document.getElementById("data") as HTMLTableElement;
